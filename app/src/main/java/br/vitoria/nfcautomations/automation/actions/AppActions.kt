@@ -106,14 +106,14 @@ object IntentBuilder {
         }
         intent.component?.let { cn ->
             try {
-                val info = when (method) {
-                    "broadcast" -> pm.getReceiverInfo(cn, 0)
-                    "service" -> pm.getServiceInfo(cn, 0)
-                    else -> pm.getActivityInfo(cn, 0)
+                val (exported, permission) = when (method) {
+                    "service" -> pm.getServiceInfo(cn, 0).let { it.exported to it.permission }
+                    "broadcast" -> pm.getReceiverInfo(cn, 0).let { it.exported to it.permission }
+                    else -> pm.getActivityInfo(cn, 0).let { it.exported to it.permission }
                 }
-                if (!info.exported) problems += "O componente não é exportado (privado do app)"
-                info.permission?.let { perm ->
-                    if (context.checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) problems += "Exige a permissão $perm, que este app não possui"
+                if (!exported) problems += "O componente não é exportado (privado do app)"
+                if (permission != null && context.checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+                    problems += "Exige a permissão $permission, que este app não possui"
                 }
             } catch (_: PackageManager.NameNotFoundException) {
                 problems += "Componente não encontrado (ou oculto pelas regras de visibilidade de pacotes)"
