@@ -85,6 +85,16 @@ android {
     }
 }
 
+// Documentação (README e docs/*.md) incluída no APK para leitura offline em Ajustes › Documentação.
+val copyDocs by tasks.registering(Copy::class) {
+    from(rootProject.file("docs"))
+    from(rootProject.file("README.md"))
+    include("*.md")
+    into(layout.buildDirectory.dir("generated/docsAssets/docs"))
+}
+android.sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/docsAssets"))
+tasks.named("preBuild") { dependsOn(copyDocs) }
+
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
