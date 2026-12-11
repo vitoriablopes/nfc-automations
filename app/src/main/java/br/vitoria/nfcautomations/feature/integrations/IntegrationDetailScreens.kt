@@ -412,7 +412,7 @@ fun HttpBuilderScreen(nav: NavController) {
                         is HttpSupport.AuthResolution.Ok -> {
                             val bt = when (bodyType) { "json" -> BodyType.JSON; "text" -> BodyType.TEXT; else -> BodyType.NONE }
                             if (bt == BodyType.JSON && body.isNotBlank() && JsonPath.parse(body) == null) err = "JSON inválido"
-                            else result = c.http.execute(HttpRequestSpec(method, url, parseKeyValueLines(query), parseKeyValueLines(headers), bt, body, auth = auth))
+                            else result = c.http.execute(HttpRequestSpec(method, url, parseKeyValueLines(query), parseKeyValueLines(headers), bt, body, auth = auth.auth))
                         }
                     }
                     running = false
