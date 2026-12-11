@@ -47,7 +47,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -100,18 +101,22 @@ fun rememberNfcVm(): NfcViewModel {
 }
 
 @Composable
-fun NfcScreen(nav: NavController, initialTab: Int = 0) {
+fun NfcScreen(nav: NavController, initialTab: Int = 0, showBack: Boolean = false) {
     var tab by remember { mutableIntStateOf(initialTab) }
     val vm = rememberNfcVm()
     val tabs = listOf("Minhas tags", "Ler", "Gravar", "Ferramentas")
     Scaffold(
-        topBar = { TopAppBar(title = { Text("NFC") }) },
+        topBar = {
+            TopAppBar(title = { Text("NFC") }, navigationIcon = {
+                if (showBack) IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar") }
+            })
+        },
         floatingActionButton = {
             if (tab == 0) ExtendedFloatingActionButton(onClick = { nav.navigate("register_tag") }, icon = { Icon(Icons.Default.Add, null) }, text = { Text("Registrar tag") })
         },
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
-            TabRow(selectedTabIndex = tab) { tabs.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { vm.cancel(); tab = i }, text = { Text(t, maxLines = 1) }) } }
+            ScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) { tabs.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { vm.cancel(); tab = i }, text = { Text(t, maxLines = 1) }) } }
             when (tab) {
                 0 -> MyTags(nav)
                 1 -> ReadTab(vm, nav)

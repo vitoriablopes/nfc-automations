@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -147,8 +146,8 @@ fun EditorScreen(nav: NavController, id: String, template: String?, tagId: Strin
                 title = { Text(if (vm.isNew) "Nova automação" else "Editar automação", maxLines = 1) },
                 navigationIcon = { IconButton(onClick = { leave() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar") } },
                 actions = {
-                    TextButton(onClick = { vm.undo() }, enabled = canUndo) { Text("Desfazer") }
-                    IconButton(onClick = { vm.redo() }, enabled = canRedo) { Icon(Icons.Default.Refresh, "Refazer") }
+                    IconButton(onClick = { vm.undo() }, enabled = canUndo) { Text("↶", fontSize = 22.sp) }
+                    IconButton(onClick = { vm.redo() }, enabled = canRedo) { Text("↷", fontSize = 22.sp) }
                     IconButton(onClick = { save() }) { Icon(Icons.Default.Check, "Salvar") }
                 },
             )

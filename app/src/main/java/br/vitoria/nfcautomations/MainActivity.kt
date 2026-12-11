@@ -145,7 +145,8 @@ private fun AppScaffold(nav: NavHostController) {
                             else if (t.route == "integrations") Icon(br.vitoria.nfcautomations.ui.components.PlugIcon, null)
                             else Icon(t.icon, null)
                         },
-                        label = { Text(t.label) },
+                        label = { Text(t.label, maxLines = 1, softWrap = false, style = androidx.compose.material3.MaterialTheme.typography.labelSmall) },
+                        alwaysShowLabel = true,
                     )
                 }
             }
@@ -173,7 +174,7 @@ private fun AppScaffold(nav: NavHostController) {
             composable("history/{id}") { e -> ExecutionDetailScreen(nav, e.arguments?.getString("id") ?: "") }
             composable("register_tag") { RegisterTagScreen(nav) }
             composable("tag/{id}") { e -> TagDetailScreen(nav, e.arguments?.getString("id") ?: "") }
-            composable("nfc/{tab}") { e -> NfcScreen(nav, e.arguments?.getString("tab")?.toIntOrNull() ?: 0) }
+            composable("nfc/{tab}") { e -> NfcScreen(nav, e.arguments?.getString("tab")?.toIntOrNull() ?: 0, showBack = true) }
             composable("spotify") { SpotifyScreen(nav) }
             composable("webapps") { WebAppsScreen(nav) }
             composable("webapp/{id}") { e -> WebAppEditorScreen(nav, e.arguments?.getString("id") ?: "new") }

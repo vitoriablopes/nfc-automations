@@ -62,7 +62,7 @@ class ParsersTest {
         val wifi = NdefCodec.buildWifiWsc("Casa", "senha123", NdefCodec.WifiAuth.WPA2)
         val parsed = NdefCodec.parseWifiWsc(wifi)
         assertEquals("Casa", parsed?.ssid); assertEquals("senha123", parsed?.password); assertEquals(0x0020, parsed?.authType)
-        assertEquals("WIFI:T:WPA;S:Minha\;Rede;P:a\\:b;;", NdefCodec.wifiQrText("Minha;Rede", "a:b", NdefCodec.WifiAuth.WPA2))
+        assertEquals("WIFI:T:WPA;S:Minha\\;Rede;P:a\\:b;;", NdefCodec.wifiQrText("Minha;Rede", "a:b", NdefCodec.WifiAuth.WPA2))
         assertArrayEquals(byteArrayOf(0x0A, 0xFF.toByte()), NdefCodec.fromHex("0a ff"))
     }
 
