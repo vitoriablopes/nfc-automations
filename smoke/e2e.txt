@@ -1,0 +1,10 @@
+tap Salvar e testar 316 1896
+não encontrado: Fechar
+tap Executar 812 1140
+não encontrado: Detalhes
+tap Salvar e testar 316 1896
+tap Fechar 881 2195
+tap Adicionar ação ou bloco 580 1505
+tap Áudio e mídia 932 1400
+tap Definir volume 297 1194
+tap Testar ação 201 2190

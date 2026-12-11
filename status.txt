@@ -2,3 +2,4 @@ run=12
 commit=24b41d1281509a3f96612d784dff4270f2b3a0ac
 tests=success
 build=success
+smoke=success
