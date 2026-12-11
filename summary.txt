@@ -1,0 +1,2 @@
+build.log:BUILD SUCCESSFUL in 51s
+tests.log:BUILD SUCCESSFUL in 47s

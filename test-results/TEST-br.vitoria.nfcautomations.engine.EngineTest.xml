@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="br.vitoria.nfcautomations.engine.EngineTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-11T12:51:43" hostname="runnervm5g69j" time="0.851">
+  <properties/>
+  <testcase name="ifElseChoosesBranchByVariable" classname="br.vitoria.nfcautomations.engine.EngineTest" time="0.102"/>
+  <testcase name="fallbackRuns" classname="br.vitoria.nfcautomations.engine.EngineTest" time="0.002"/>
+  <testcase name="subAutomationCycleIsDetected" classname="br.vitoria.nfcautomations.engine.EngineTest" time="0.002"/>
+  <testcase name="disabledStepIsSkipped" classname="br.vitoria.nfcautomations.engine.EngineTest" time="0.001"/>
+  <testcase name="engineIgnoresNewWhenRunning" classname="br.vitoria.nfcautomations.engine.EngineTest" time="0.508"/>
+  <testcase name="parallelRunsAllBranches" classname="br.vitoria.nfcautomations.engine.EngineTest" time="0.005"/>
+  <testcase name="whileLoopStopsAtLimit" classname="br.vitoria.nfcautomations.engine.EngineTest" time="0.002"/>
+  <testcase name="stopStepEnds" classname="br.vitoria.nfcautomations.engine.EngineTest" time="0.002"/>
+  <testcase name="engineCancel" classname="br.vitoria.nfcautomations.engine.EngineTest" time="0.202"/>
+  <testcase name="preconditionSkips" classname="br.vitoria.nfcautomations.engine.EngineTest" time="0.001"/>
+  <testcase name="interpolationUsesContextAndOutputs" classname="br.vitoria.nfcautomations.engine.EngineTest" time="0.003"/>
+  <testcase name="continuePolicyGivesPartial" classname="br.vitoria.nfcautomations.engine.EngineTest" time="0.001"/>
+  <testcase name="timeConditionSelectsMorningPlaylist" classname="br.vitoria.nfcautomations.engine.EngineTest" time="0.001"/>
+  <testcase name="retryPolicyRetries" classname="br.vitoria.nfcautomations.engine.EngineTest" time="0.003"/>
+  <testcase name="repeatCountIsLimited" classname="br.vitoria.nfcautomations.engine.EngineTest" time="0.005"/>
+  <testcase name="linearFlowCompletes" classname="br.vitoria.nfcautomations.engine.EngineTest" time="0.001"/>
+  <testcase name="failureStopsByDefault" classname="br.vitoria.nfcautomations.engine.EngineTest" time="0.001"/>
+  <testcase name="confirmationDeclinedCancels" classname="br.vitoria.nfcautomations.engine.EngineTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
