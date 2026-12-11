@@ -19,12 +19,11 @@ class FakeVariables : VariableStore {
 }
 
 class FakeRecorder : ExecutionRecorder {
-    val logs = mutableListOf<Pair<LogKind, String>>()
+    val logs = java.util.Collections.synchronizedList(mutableListOf<Pair<LogKind, String>>())
     val statuses = mutableListOf<ExecutionStatus>()
     var finished: ExecutionStatus? = null
     override suspend fun onStart(executionId: String, automation: AutomationDef, trigger: TriggerInfo, startedAt: Long) {}
     override suspend fun onStatus(executionId: String, status: ExecutionStatus) { statuses += status }
-    @Synchronized
     override suspend fun log(executionId: String, ts: Long, kind: LogKind, message: String, stepId: String?) { logs += kind to message }
     override suspend fun onFinish(executionId: String, status: ExecutionStatus, endedAt: Long, message: String) { finished = status }
 }
