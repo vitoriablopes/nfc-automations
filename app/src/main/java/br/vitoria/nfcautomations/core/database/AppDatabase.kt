@@ -10,49 +10,15 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
-import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import androidx.room.Upsert
 import br.vitoria.nfcautomations.automation.engine.ExecutionStatus
-import br.vitoria.nfcautomations.core.model.Condition
-import br.vitoria.nfcautomations.core.model.Flow
-import kotlinx.coroutines.flow.Flow as KFlow
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.builtins.MapSerializer
-import kotlinx.serialization.builtins.serializer
-import kotlinx.serialization.json.Json
-
-val AppJson = Json {
-    ignoreUnknownKeys = true
-    encodeDefaults = true
-    explicitNulls = false
-    prettyPrint = false
-}
-
-class Converters {
-    @TypeConverter fun flowToJson(f: Flow): String = AppJson.encodeToString(Flow.serializer(), f)
-    @TypeConverter fun jsonToFlow(s: String): Flow = runCatching { AppJson.decodeFromString(Flow.serializer(), s) }.getOrDefault(Flow())
-
-    @TypeConverter fun condToJson(c: Condition?): String? = c?.let { AppJson.encodeToString(Condition.serializer(), it) }
-    @TypeConverter fun jsonToCond(s: String?): Condition? = s?.let { runCatching { AppJson.decodeFromString(Condition.serializer(), it) }.getOrNull() }
-
-    private val mapSer = MapSerializer(String.serializer(), String.serializer())
-    @TypeConverter fun mapToJson(m: Map<String, String>): String = AppJson.encodeToString(mapSer, m)
-    @TypeConverter fun jsonToMap(s: String): Map<String, String> = runCatching { AppJson.decodeFromString(mapSer, s) }.getOrDefault(emptyMap())
-
-    private val routesSer = ListSerializer(WebRoute.serializer())
-    @TypeConverter fun routesToJson(l: List<WebRoute>): String = AppJson.encodeToString(routesSer, l)
-    @TypeConverter fun jsonToRoutes(s: String): List<WebRoute> = runCatching { AppJson.decodeFromString(routesSer, s) }.getOrDefault(emptyList())
-
-    private val cmdSer = ListSerializer(WebCommand.serializer())
-    @TypeConverter fun cmdsToJson(l: List<WebCommand>): String = AppJson.encodeToString(cmdSer, l)
-    @TypeConverter fun jsonToCmds(s: String): List<WebCommand> = runCatching { AppJson.decodeFromString(cmdSer, s) }.getOrDefault(emptyList())
-}
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TagDao {
     @Query("SELECT * FROM tags ORDER BY name COLLATE NOCASE")
-    fun observeAll(): KFlow<List<TagEntity>>
+    fun observeAll(): Flow<List<TagEntity>>
 
     @Query("SELECT * FROM tags ORDER BY name COLLATE NOCASE")
     suspend fun all(): List<TagEntity>
@@ -61,7 +27,7 @@ interface TagDao {
     suspend fun get(id: String): TagEntity?
 
     @Query("SELECT * FROM tags WHERE id = :id")
-    fun observe(id: String): KFlow<TagEntity?>
+    fun observe(id: String): Flow<TagEntity?>
 
     @Query("SELECT * FROM tags WHERE uid = :uid AND recognition = 'UID' LIMIT 1")
     suspend fun findByUid(uid: String): TagEntity?
@@ -84,7 +50,7 @@ interface TagDao {
 @Dao
 interface AutomationDao {
     @Query("SELECT * FROM automations ORDER BY favorite DESC, name COLLATE NOCASE")
-    fun observeAll(): KFlow<List<AutomationEntity>>
+    fun observeAll(): Flow<List<AutomationEntity>>
 
     @Query("SELECT * FROM automations ORDER BY name COLLATE NOCASE")
     suspend fun all(): List<AutomationEntity>
@@ -93,7 +59,7 @@ interface AutomationDao {
     suspend fun get(id: String): AutomationEntity?
 
     @Query("SELECT * FROM automations WHERE id = :id")
-    fun observe(id: String): KFlow<AutomationEntity?>
+    fun observe(id: String): Flow<AutomationEntity?>
 
     @Upsert suspend fun upsert(a: AutomationEntity)
 
@@ -107,7 +73,7 @@ interface AutomationDao {
 @Dao
 interface TriggerDao {
     @Query("SELECT * FROM triggers")
-    fun observeAll(): KFlow<List<TriggerEntity>>
+    fun observeAll(): Flow<List<TriggerEntity>>
 
     @Query("SELECT * FROM triggers WHERE automationId = :automationId ORDER BY sortOrder")
     suspend fun forAutomation(automationId: String): List<TriggerEntity>
@@ -149,19 +115,19 @@ interface TriggerDao {
 @Dao
 interface ExecutionDao {
     @Query("SELECT * FROM executions ORDER BY startedAt DESC LIMIT :limit")
-    fun observeRecent(limit: Int): KFlow<List<ExecutionEntity>>
+    fun observeRecent(limit: Int): Flow<List<ExecutionEntity>>
 
     @Query("SELECT * FROM executions WHERE automationId = :automationId ORDER BY startedAt DESC LIMIT :limit")
-    fun observeForAutomation(automationId: String, limit: Int): KFlow<List<ExecutionEntity>>
+    fun observeForAutomation(automationId: String, limit: Int): Flow<List<ExecutionEntity>>
 
     @Query("SELECT * FROM executions WHERE id = :id")
-    fun observe(id: String): KFlow<ExecutionEntity?>
+    fun observe(id: String): Flow<ExecutionEntity?>
 
     @Query("SELECT * FROM executions WHERE id = :id")
     suspend fun get(id: String): ExecutionEntity?
 
     @Query("SELECT * FROM execution_logs WHERE executionId = :id ORDER BY ts, seq")
-    fun observeLogs(id: String): KFlow<List<ExecutionLogEntity>>
+    fun observeLogs(id: String): Flow<List<ExecutionLogEntity>>
 
     @Query("SELECT * FROM execution_logs WHERE executionId = :id ORDER BY ts, seq")
     suspend fun logs(id: String): List<ExecutionLogEntity>
@@ -186,7 +152,7 @@ interface ExecutionDao {
     suspend fun markInterrupted(now: Long): Int
 
     @Query("SELECT COUNT(*) FROM executions WHERE status = 'FAILED' AND startedAt > :since")
-    fun observeFailuresSince(since: Long): KFlow<Int>
+    fun observeFailuresSince(since: Long): Flow<Int>
 
     @Query("DELETE FROM execution_logs")
     suspend fun clearLogs()
@@ -204,7 +170,7 @@ interface ExecutionDao {
 @Dao
 interface VariableDao {
     @Query("SELECT * FROM variables ORDER BY name")
-    fun observeAll(): KFlow<List<VariableEntity>>
+    fun observeAll(): Flow<List<VariableEntity>>
 
     @Query("SELECT * FROM variables")
     suspend fun all(): List<VariableEntity>
@@ -218,7 +184,7 @@ interface VariableDao {
 @Dao
 interface CredentialDao {
     @Query("SELECT * FROM credentials ORDER BY label")
-    fun observeAll(): KFlow<List<CredentialEntity>>
+    fun observeAll(): Flow<List<CredentialEntity>>
 
     @Query("SELECT * FROM credentials ORDER BY label")
     suspend fun all(): List<CredentialEntity>
@@ -235,7 +201,7 @@ interface CredentialDao {
 @Dao
 interface CategoryDao {
     @Query("SELECT * FROM categories ORDER BY sortOrder, name")
-    fun observeAll(): KFlow<List<CategoryEntity>>
+    fun observeAll(): Flow<List<CategoryEntity>>
 
     @Upsert suspend fun upsert(c: CategoryEntity)
 
@@ -245,7 +211,7 @@ interface CategoryDao {
 @Dao
 interface WebAppDao {
     @Query("SELECT * FROM webapps ORDER BY name COLLATE NOCASE")
-    fun observeAll(): KFlow<List<WebAppEntity>>
+    fun observeAll(): Flow<List<WebAppEntity>>
 
     @Query("SELECT * FROM webapps ORDER BY name COLLATE NOCASE")
     suspend fun all(): List<WebAppEntity>
@@ -262,7 +228,7 @@ interface WebAppDao {
 @Dao
 interface TimerDao {
     @Query("SELECT * FROM timers WHERE state IN ('RUNNING','PAUSED') ORDER BY startedAt")
-    fun observeActive(): KFlow<List<TimerEntity>>
+    fun observeActive(): Flow<List<TimerEntity>>
 
     @Query("SELECT * FROM timers WHERE state IN ('RUNNING','PAUSED')")
     suspend fun active(): List<TimerEntity>
