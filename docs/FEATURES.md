@@ -2,14 +2,16 @@
 
 Classificação:
 
-- ✅ **Implementada e testada** — coberta por testes automatizados (JVM) e/ou verificada no teste de fumaça do emulador.
+- ✅ **Implementada e testada** — coberta por testes automatizados (JVM) e/ou verificada no teste ponta a ponta do emulador Android 14 (CI).
 - 📱 **Implementada, aguardando teste físico** — código completo e compilado, mas depende de hardware/serviços reais (NFC, Spotify, alarmes, permissões) ainda não validados num aparelho.
 - 🟡 **Parcialmente implementada**
 - 🔑 **Dependente de credenciais externas**
 - 🗓️ **Planejada**
 - ⛔ **Incompatível com determinada versão do Android**
 
-> Nenhuma funcionalidade foi marcada como concluída só porque a tela existe. Até o primeiro teste num aparelho real, tudo o que toca hardware ou serviços do sistema está em 📱.
+> Nenhuma funcionalidade foi marcada como concluída só porque a tela existe. Até o primeiro teste num aparelho real, tudo o que toca hardware NFC, Spotify ou serviços do sistema está em 📱.
+
+**Verificado no emulador (CI, sem NFC):** 23 telas abrem sem erros; modelo "Alternar entre dois estados" salvo, executado pelo editor e pela lista, alternando a variável persistente; histórico e detalhes da execução; automação com Não Perturbe sem permissão termina como "Bloqueada por permissão" sem travar e gera aviso na tela inicial; teste isolado de "Definir volume" verificado (8/15).
 
 ## Fundação
 
@@ -43,7 +45,7 @@ Classificação:
 
 | Funcionalidade | Estado | Observações |
 |---|---|---|
-| Motor independente da UI (estados, IDs, histórico) | ✅ | 18 testes |
+| Motor independente da UI (estados, IDs, histórico) | ✅ | 18 testes + execução real no emulador |
 | SE/SENÃO SE/SENÃO, E/OU/NÃO | ✅ | |
 | Repetir N vezes / enquanto, limites | ✅ | |
 | Esperar (duração, horário, condição) | ✅ | duração testada |
@@ -55,10 +57,10 @@ Classificação:
 | Variáveis locais/globais/persistentes, contexto, interpolação com escape | ✅ | |
 | Expressões matemáticas seguras, JSON, comparação | ✅ | |
 | Recuperação: execuções interrompidas não são retomadas | 📱 | |
-| Editor em cartões: adicionar, remover, duplicar, arrastar e soltar, ativar/desativar, editar parâmetros, testar ação, testar automação | 📱 | Tela aberta no emulador |
+| Editor em cartões: adicionar, remover, duplicar, arrastar e soltar, ativar/desativar, editar parâmetros, testar ação, testar automação | 🟡 | Adicionar, editar parâmetros, testar ação e salvar e testar ✅ no emulador; arrastar e soltar 📱 |
 | Desfazer/refazer | 📱 | |
 | Seletor visual de variáveis | 📱 | |
-| Modelos prontos (14) | 📱 | Sem credenciais fictícias; campos obrigatórios vazios |
+| Modelos prontos (14) | 🟡 | "Alternar" e "Pomodoro" ✅ no emulador; demais 📱. Sem credenciais fictícias |
 | Editor de fluxograma (modo avançado) | 🗓️ | Fase 4 |
 | Restauração de estado (volume, brilho, Não Perturbe) com política de alteração manual | 📱 | |
 
@@ -68,7 +70,7 @@ Classificação:
 |---|---|---|
 | Abrir app, URL, Deep Link, App Link, atalhos de apps, compartilhar texto/arquivo, abrir documento, mapas, composição de mensagem, telas do Android | 📱 | Abertura em segundo plano limitada pelo Android (notificação "Toque para abrir") |
 | Enviar Intent + testador com resolução | 📱 | Construção/validação compilada; recusa componentes internos |
-| Volume (definir, ajustar, silenciar, restaurar), comandos de mídia, áudio local | 📱 | |
+| Volume (definir, ajustar, silenciar, restaurar), comandos de mídia, áudio local | 🟡 | "Definir volume" ✅ (emulador); demais 📱 |
 | Spotify: tocar (faixa/playlist/álbum/artista/podcast), começar em faixa, posição, aleatório, repetição, controles, música atual, abrir sem tocar | 🔑 | Requer Client ID + SHA-1 no painel do Spotify (Premium do dono do app) |
 | Conversão de links do Spotify | ✅ | |
 | Busca de músicas no Spotify | 🗓️ | |
@@ -76,7 +78,7 @@ Classificação:
 | Ligar/desligar Wi-Fi, Bluetooth, dados, modo avião | ⛔ | Android 10+ (Bluetooth: 13+); o app abre o painel |
 | Temporizador, cronômetro, Pomodoro, lembretes, alarme/temporizador no Relógio, registrar horário, duração | 📱 | |
 | Notificações (com botões), toast, confirmação, entrada de texto, escolha, remover notificações | 📱 | |
-| Variáveis, texto, JSON, expressão, data, UUID | ✅ | Lógica testada |
+| Variáveis, texto, JSON, expressão, data, UUID | ✅ | Lógica testada; variáveis persistentes verificadas no emulador |
 | Requisição HTTP (métodos, query, headers, JSON/texto/form/multipart, Bearer/API Key/Basic/token OAuth, timeout, retries seguros, extração JSON, status de sucesso) | ✅ | Cliente testado com MockWebServer |
 | OAuth 2.0 com fluxo de autorização no app | 🗓️ | Hoje: token obtido externamente, guardado como credencial |
 | Construtor HTTP (testar, copiar cURL, importar cURL, salvar como automação) | 📱 | Parser de cURL ✅ |
@@ -100,10 +102,10 @@ Classificação:
 |---|---|---|
 | Credenciais cifradas (Keystore) referenciadas por ID, hosts permitidos | 📱 | |
 | Remoção de segredos em logs/exportação | ✅ | |
-| Histórico com linha do tempo (verificada × solicitada), limpar, exportar sem dados sensíveis | 📱 | |
+| Histórico com linha do tempo (verificada × solicitada), limpar, exportar sem dados sensíveis | 🟡 | Linha do tempo ✅ (emulador); exportação 📱 |
 | Biometria/confirmação por automação | 📱 | |
 | Exportar/importar automações e backup completo (JSON versionado, prévia, importação desativada) | 📱 | |
-| Central de permissões, diagnóstico Samsung | 📱 | |
+| Central de permissões, diagnóstico Samsung | 🟡 | Telas ✅; bloqueio por permissão negada ✅ (emulador); fluxo de concessão 📱 |
 | Serviço em primeiro plano com "Parar tudo" | 📱 | |
 | Sincronização entre dispositivos | 🗓️ | |
 | Integração direta com Firebase | 🗓️ | Recomendado hoje: Worker + HTTP (INTEGRATIONS.md) |

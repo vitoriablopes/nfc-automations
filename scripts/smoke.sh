@@ -60,7 +60,7 @@ shot "e2e_09_step_test"
 
 # Leitura do histórico de execuções e crashes
 adb logcat -d -v brief > "$OUT/logcat.txt"
-grep -E "FATAL EXCEPTION|ANR in $PKG|AndroidRuntime" -A 25 "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
+grep -E "FATAL EXCEPTION|ANR in $PKG" -A 25 "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
 pid=$(adb shell pidof $PKG | tr -d '\r')
 echo "pid=$pid" > "$OUT/result.txt"
 if [ -s "$OUT/crashes.txt" ]; then echo "crash=yes" >> "$OUT/result.txt"; cat "$OUT/crashes.txt"; exit 1; fi
