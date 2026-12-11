@@ -141,7 +141,7 @@ class EngineTest {
         assertEquals(3, h.registry.calls.size)
     }
 
-    @Test fun engineIgnoresNewWhenRunning() = runBlocking {
+    @Test fun engineIgnoresNewWhenRunning() = runBlocking<Unit> {
         val h = Harness()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val engine = AutomationEngine(h.runner, scope, h.clock)
@@ -153,7 +153,7 @@ class EngineTest {
         (first as StartResult.Started).completion.await()
     }
 
-    @Test fun engineCancel() = runBlocking {
+    @Test fun engineCancel() = runBlocking<Unit> {
         val h = Harness()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val engine = AutomationEngine(h.runner, scope, h.clock)

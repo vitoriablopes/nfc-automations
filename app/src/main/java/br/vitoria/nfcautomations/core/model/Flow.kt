@@ -1,6 +1,8 @@
 package br.vitoria.nfcautomations.core.model
 
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
+import kotlinx.serialization.json.JsonClassDiscriminator
 import kotlinx.serialization.Serializable
 import java.util.UUID
 
@@ -23,7 +25,10 @@ data class Flow(
 
 fun newId(): String = UUID.randomUUID().toString()
 
+/** O discriminador "block" evita conflito com o campo "type" das ações. */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
+@JsonClassDiscriminator("block")
 sealed class Step {
     abstract val id: String
     abstract val enabled: Boolean
