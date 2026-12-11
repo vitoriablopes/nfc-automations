@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Símbolo: cartão com ondas de aproximação (NFC) e um raio (automação). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="4"
+        android:pathData="M38,34 L62,34 Q68,34 68,40 L68,68 Q68,74 62,74 L38,74 Q32,74 32,68 L32,40 Q32,34 38,34 Z" />
+    <path android:fillColor="#FFD166"
+        android:pathData="M52,42 L42,56 L49,56 L46,66 L57,51 L50,51 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#9FD3FF" android:strokeWidth="4" android:strokeLineCap="round"
+        android:pathData="M74,44 Q80,54 74,64" />
+    <path android:fillColor="#00000000" android:strokeColor="#9FD3FF" android:strokeWidth="4" android:strokeLineCap="round"
+        android:pathData="M80,38 Q90,54 80,70" />
+</vector>

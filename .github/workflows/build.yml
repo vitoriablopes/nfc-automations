@@ -1,0 +1,115 @@
+name: Compilar e gerar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # SDK oficial do Spotify App Remote (não está no Maven). Fixado num commit
+      # específico do repositório oficial spotify/android-sdk.
+      - name: Baixar Spotify App Remote SDK
+        run: |
+          curl -fsSL -o app/libs/spotify-app-remote-release-0.8.0.aar \
+            https://raw.githubusercontent.com/spotify/android-sdk/5aa4d62465f61a0677081ae9a3108177d0365fc3/app-remote-lib/spotify-app-remote-release-0.8.0.aar \
+            || echo "Aviso: SDK do Spotify indisponível; compilando sem ele."
+          ls -la app/libs
+
+      - name: Preparar assinatura
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "Assinatura fixa"
+          else
+            echo "Sem segredos de assinatura: usando assinatura de teste"
+          fi
+
+      - name: Testes unitários
+        id: tests
+        continue-on-error: true
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest --no-daemon --console=plain 2>&1 | tee tests.log
+
+      - name: Compilar APK
+        id: build
+        continue-on-error: true
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: nfcautomations
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease --no-daemon --console=plain 2>&1 | tee build.log
+
+      # Publica os logs (e o APK, quando existir) num branch separado "ci-logs",
+      # para revisão fora do GitHub Actions.
+      - name: Publicar logs
+        if: always()
+        run: |
+          mkdir -p /tmp/ci && cp -f tests.log build.log /tmp/ci/ 2>/dev/null || true
+          grep -E "^e: |error:|FAILED|BUILD (SUCCESSFUL|FAILED)|tests completed|Test.*FAILED" build.log tests.log > /tmp/ci/summary.txt 2>/dev/null || true
+          mkdir -p /tmp/ci/test-results
+          find app/build/test-results -name "*.xml" -exec cp {} /tmp/ci/test-results/ \; 2>/dev/null || true
+          [ -f app/build/outputs/apk/release/app-release.apk ] && cp app/build/outputs/apk/release/app-release.apk /tmp/ci/NFCAutomations.apk || true
+          cat > /tmp/ci/status.txt <<EOT
+          run=${{ github.run_number }}
+          commit=${{ github.sha }}
+          tests=${{ steps.tests.outcome }}
+          build=${{ steps.build.outcome }}
+          EOT
+          cd /tmp/ci
+          git init -q -b ci-logs
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -A && git commit -q -m "CI run ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-logs
+
+      - name: Falhar se a compilação falhou
+        if: steps.build.outcome != 'success'
+        run: exit 1
+
+      - name: Renomear APK
+        run: cp app/build/outputs/apk/release/app-release.apk NFCAutomations.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NFCAutomations
+          path: NFCAutomations.apk
+
+      - name: Publicar versão
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.3.${{ github.run_number }}
+          name: NFC Automations 0.3.${{ github.run_number }}
+          body: |
+            Para instalar no celular, baixe o **NFCAutomations.apk** abaixo e abra o arquivo.
+            Link fixo para a versão mais nova: https://github.com/${{ github.repository }}/releases/latest/download/NFCAutomations.apk
+            Testes unitários: ${{ steps.tests.outcome }}
+          files: NFCAutomations.apk
+          make_latest: true
